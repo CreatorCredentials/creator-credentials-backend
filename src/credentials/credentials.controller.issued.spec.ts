@@ -91,4 +91,30 @@ describe('GET credentials/issuers', () => {
       credentialsService.getAllIssuersMemberCredentialsWithCreators,
     ).toHaveBeenCalledWith(issuer.id, CredentialVerificationStatus.Success);
   });
+
+  it('names the creator of a requested Verified Creator credential', async () => {
+    const alice = buildUser({ id: 20, clerkId: 'clerk_alice' });
+    credentialsService.getAllIssuersMemberCredentialsWithCreators.mockResolvedValue(
+      [
+        Object.assign(issuedMemberCredential(3, alice), {
+          credentialType: CredentialType.Creator,
+          credentialStatus: CredentialVerificationStatus.Pending,
+        }),
+      ],
+    );
+    clerkEmails.primaryEmailsByClerkId.mockResolvedValue(new Map());
+
+    const { credentials } = await controller.getIssuers(
+      issuer,
+      CredentialVerificationStatus.Pending,
+    );
+
+    expect(credentials).toEqual([
+      expect.objectContaining({
+        type: CredentialType.Creator,
+        status: CredentialVerificationStatus.Pending,
+        data: expect.objectContaining({ userId: alice.id }),
+      }),
+    ]);
+  });
 });

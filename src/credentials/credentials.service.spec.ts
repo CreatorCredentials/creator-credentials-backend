@@ -762,6 +762,7 @@ describe('credential formatters', () => {
         type: CredentialType.Creator,
         data: {
           verifiedBy: PLATFORM_HOST,
+          userId: CREATOR_ID,
           credentialObject: {
             type: ['VerifiableCreator'],
             proof: { type: 'JwtProof2020', jwt: 'header.payload.signature' },
