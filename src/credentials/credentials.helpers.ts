@@ -47,31 +47,33 @@ export function resolveIssuerDid(issuer: User): string {
 }
 
 /**
- * Derives the issuer DID strictly from the CN/SAN of the issuer's X.509
- * certificate. This is the authoritative source for DataSupplier and
- * LicciumDataSupplier credentials, where the issuer field must reflect the
- * domain bound to the cert — not any user-supplied profile field.
+ * The issuer DID an X.509 certificate stands for. This is the authoritative
+ * source for the certificate-signed credentials, where the issuer field must
+ * reflect the identity bound to the cert, not any user-supplied profile field.
+ *
+ * A certificate can state its DID outright as a SAN URI (`URI:did:web:...`);
+ * that wins. Otherwise the DID is derived from the SAN DNS name, else from
+ * the subject CN, which in e-seal certificates may be the organisation's name
+ * rather than a host.
  */
 export function resolveIssuerDidFromCert(certPem: string): string {
   const cert = new crypto.X509Certificate(certPem);
+  const subjectAltName = cert.subjectAltName ?? '';
 
-  const san = cert.subjectAltName;
-  if (san) {
-    const dnsMatch = san.match(/DNS:([^,\s]+)/);
-    if (dnsMatch) {
-      const val = dnsMatch[1];
-      return val.startsWith('did:web:') ? val : `did:web:${val}`;
-    }
-  }
+  const statedDid = subjectAltName.match(/URI:(did:[^,\s]+)/);
+  if (statedDid) return statedDid[1];
 
-  const subject = cert.subject;
-  const cnMatch = subject.match(/CN=([^,\n]+)/);
-  if (cnMatch) {
-    const val = cnMatch[1].trim();
-    return val.startsWith('did:web:') ? val : `did:web:${val}`;
-  }
+  const dnsName = subjectAltName.match(/DNS:([^,\s]+)/);
+  if (dnsName) return toDidWeb(dnsName[1]);
+
+  const commonName = cert.subject.match(/CN=([^,\n]+)/);
+  if (commonName) return toDidWeb(commonName[1].trim());
 
   return PLATFORM_DID;
+}
+
+function toDidWeb(host: string): string {
+  return host.startsWith('did:web:') ? host : `did:web:${host}`;
 }
 
 export async function generateMembershipCredentialObjectAndJWS(
