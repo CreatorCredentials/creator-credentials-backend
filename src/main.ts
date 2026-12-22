@@ -20,7 +20,7 @@ function localHttpsOptions() {
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
-    httpsOptions: localHttpsOptions(),
+    rawBody: true,
     logger: getLogLevels(process.env.NODE_ENV === 'production'),
     rawBody: true,
   });
