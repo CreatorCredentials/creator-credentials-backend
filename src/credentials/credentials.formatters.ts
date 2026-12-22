@@ -310,10 +310,12 @@ export function formatCreatorCredential(
     id: credential.id.toString(),
     status: credential.credentialStatus,
     type: CredentialType.Creator,
+    ...revocationFields(credential),
     data: {
       verifiedBy:
         credential.credentialObject?.credentialSubject?.verifiedBy ??
         credential.value,
+      userId: credential.userId,
       credentialObject: credentialObjectWithProof(credential),
     },
   };

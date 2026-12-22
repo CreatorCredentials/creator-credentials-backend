@@ -130,6 +130,7 @@ export type CreatorCredential = BaseCredential<
   CredentialType.Creator,
   {
     verifiedBy: string;
+    userId?: number;
     // eslint-disable-next-line
     credentialObject?: any;
   }

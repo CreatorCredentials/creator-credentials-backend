@@ -209,7 +209,8 @@ export class CredentialsController {
       keypairVerifications: keypairVerificationCredentials.map(
         formatCredentialForUnion,
       ),
-      verifiableCreator: formatSingleSuccessCredential(creatorCredential),
+      verifiableCreator:
+        creatorCredential[0] && formatCredentialForUnion(creatorCredential[0]),
     };
   }
 
